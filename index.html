@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Factory — BSC BEP-20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5C518;--gold-dark:#C9A10D;--gold-glow:rgba(245,197,24,0.15);--bg:#0A0B0F;--bg2:#111318;--bg3:#1A1D24;--border:rgba(245,197,24,0.2);--border2:rgba(255,255,255,0.07);--text:#F0F0F0;--muted:#888;--green:#22C55E;--red:#EF4444;--bnb:#F3BA2F}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(245,197,24,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(245,197,24,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.orb1{width:400px;height:400px;background:rgba(245,197,24,0.06);top:-100px;right:-100px}
+.orb2{width:300px;height:300px;background:rgba(34,197,94,0.04);bottom:200px;left:-80px}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,11,15,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;font-size:1.2rem;font-weight:700;letter-spacing:-0.5px;text-decoration:none;color:var(--text)}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo span{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+.lang-wrapper{position:relative}
+.lang-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Space Grotesk',sans-serif;transition:border-color 0.2s}
+.lang-btn:hover{border-color:var(--border)}
+.lang-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:var(--bg2);border:1px solid var(--border2);border-radius:14px;overflow:hidden;min-width:160px;z-index:500;display:none;box-shadow:0 16px 40px rgba(0,0,0,0.5)}
+.lang-dropdown.open{display:block}
+.lang-option{padding:10px 16px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background 0.15s;color:var(--text)}
+.lang-option:hover{background:var(--bg3)}
+.lang-option.active{color:var(--gold)}
+.chain-badge{background:rgba(243,186,47,0.1);border:1px solid rgba(243,186,47,0.3);color:var(--bnb);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.chain-dot{width:8px;height:8px;border-radius:50%;background:var(--bnb);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+#connectBtn{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;padding:8px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;font-family:'Space Grotesk',sans-serif;white-space:nowrap}
+#connectBtn:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(245,197,24,0.3)}
+.hero{position:relative;z-index:1;text-align:center;padding:80px 2rem 60px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,197,24,0.08);border:1px solid var(--border);padding:6px 16px;border-radius:20px;font-size:13px;color:var(--gold);margin-bottom:24px}
+h1{font-size:clamp(2.2rem,5vw,4rem);font-weight:700;line-height:1.1;letter-spacing:-1.5px;margin-bottom:20px}
+h1 .accent{color:var(--gold)}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:520px;margin:0 auto 40px;line-height:1.7}
+.stats-bar{position:relative;z-index:1;display:flex;gap:1px;max-width:800px;margin:0 auto 60px;background:var(--border2);border-radius:16px;overflow:hidden;border:1px solid var(--border2)}
+.stat{flex:1;background:var(--bg2);padding:20px;text-align:center}
+.stat-num{font-size:1.6rem;font-weight:700;color:var(--gold);font-family:'IBM Plex Mono',monospace}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.main{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 2rem 80px;display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+.card{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;overflow:hidden}
+.card-header{padding:24px 28px 20px;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:12px}
+.card-icon{width:40px;height:40px;background:var(--gold-glow);border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.card-title{font-size:1rem;font-weight:600}
+.card-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.card-body{padding:28px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:8px}
+.form-group.full{grid-column:1/-1}
+label{font-size:13px;font-weight:500;color:#ccc}
+.req{color:var(--red);margin-left:2px}
+input,textarea,select{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;font-size:14px;color:var(--text);font-family:'Space Grotesk',sans-serif;transition:border-color 0.2s;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:rgba(245,197,24,0.5);box-shadow:0 0 0 3px rgba(245,197,24,0.08)}
+textarea{resize:vertical;min-height:80px}
+.input-hint{font-size:12px;color:var(--muted)}
+select option{background:var(--bg3);color:var(--text)}
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.toggle-item{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color 0.2s}
+.toggle-item:hover{border-color:var(--border)}
+.toggle-item.active{border-color:rgba(245,197,24,0.4);background:rgba(245,197,24,0.04)}
+.toggle-label{font-size:13px;font-weight:500}
+.toggle-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.toggle-switch{width:36px;height:20px;background:var(--bg);border:1px solid var(--border2);border-radius:10px;position:relative;transition:background 0.2s;flex-shrink:0}
+.toggle-switch::after{content:'';position:absolute;width:14px;height:14px;background:var(--muted);border-radius:50%;top:2px;left:2px;transition:all 0.2s}
+.toggle-item.active .toggle-switch{background:var(--gold)}
+.toggle-item.active .toggle-switch::after{left:18px;background:#000}
+.fee-box{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:16px;margin-top:20px}
+.fee-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.fee-row:not(:last-child){border-bottom:1px solid var(--border2)}
+.fee-key{color:var(--muted)}
+.fee-val{font-weight:600;font-family:'IBM Plex Mono',monospace;color:var(--bnb)}
+.fee-total .fee-key{color:var(--text);font-weight:600}
+.fee-total .fee-val{color:var(--gold);font-size:1.1rem}
+#deployBtn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;padding:16px;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;margin-top:20px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+#deployBtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 30px rgba(245,197,24,0.3)}
+#deployBtn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.info-card{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:20px}
+.info-title{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px}
+.step-list{display:flex;flex-direction:column;gap:14px}
+.step-item{display:flex;gap:12px;align-items:flex-start}
+.step-num{width:26px;height:26px;flex-shrink:0;background:var(--gold-glow);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--gold)}
+.step-text{font-size:13px;line-height:1.6;color:#bbb}
+.step-text strong{color:var(--text)}
+.feature-list{display:flex;flex-direction:column;gap:10px}
+.feature-item{display:flex;gap:10px;align-items:center;font-size:13px;color:#bbb}
+.recent-list{display:flex;flex-direction:column;gap:8px}
+.recent-item{background:var(--bg3);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px}
+.token-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--gold-glow);color:var(--gold);flex-shrink:0}
+.token-name{font-weight:600}
+.token-addr{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.token-time{margin-left:auto;font-size:11px;color:var(--muted)}
+html[dir="rtl"] .token-time{margin-left:0;margin-right:auto}
+html[dir="rtl"] .lang-dropdown{right:auto;left:0}
+.modal-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:40px;max-width:480px;width:90%;text-align:center;transform:scale(0.9);transition:transform 0.3s}
+.modal-overlay.open .modal{transform:scale(1)}
+.modal-icon{font-size:48px;margin-bottom:16px}
+.modal h2{font-size:1.4rem;margin-bottom:10px}
+.modal p{color:var(--muted);font-size:14px;line-height:1.7}
+.modal-addr{background:var(--bg3);border-radius:10px;padding:12px 16px;margin:16px 0;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);word-break:break-all;text-align:left}
+.modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.modal-btn{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all 0.2s}
+.modal-btn:hover{transform:translateY(-1px)}
+.modal-btn.sec{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.copy-btn{background:var(--bg3);border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Space Grotesk',sans-serif;transition:all 0.2s;margin-top:4px}
+.copy-btn:hover{color:var(--text);border-color:var(--border)}
+.spinner{width:20px;height:20px;border:2px solid rgba(0,0,0,0.2);border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:32px;right:32px;z-index:2000;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px}
+html[dir="rtl"] .toast{right:auto;left:32px}
+.toast.show{transform:translateY(0);opacity:1}
+footer{position:relative;z-index:1;text-align:center;padding:32px 2rem;border-top:1px solid var(--border2);color:var(--muted);font-size:13px}
+@media(max-width:900px){
+  .main{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .toggle-grid{grid-template-columns:1fr}
+  .stats-bar{flex-wrap:wrap}
+  .stat{min-width:140px}
+  .nav-right{gap:6px}
+  nav{padding:0 1rem}
+}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<nav>
+  <a class="logo" href="#">
+    <div class="logo-icon">⚙️</div>Token<span>Factory</span>
+  </a>
+  <div class="nav-right">
+    <div class="chain-badge"><div class="chain-dot"></div>BSC Mainnet</div>
+    <div class="lang-wrapper">
+      <button class="lang-btn" onclick="toggleLangDropdown()">
+        <span id="currentFlag">🇺🇸</span>
+        <span id="currentLangName">EN</span>
+        <span style="font-size:10px;opacity:0.5">▾</span>
+      </button>
+      <div class="lang-dropdown" id="langDropdown">
+        <div class="lang-option active" onclick="setLang('en')">🇺🇸&nbsp; English</div>
+        <div class="lang-option" onclick="setLang('ar')">🇸🇦&nbsp; العربية</div>
+        <div class="lang-option" onclick="setLang('zh')">🇨🇳&nbsp; 中文</div>
+        <div class="lang-option" onclick="setLang('es')">🇪🇸&nbsp; Español</div>
+        <div class="lang-option" onclick="setLang('fr')">🇫🇷&nbsp; Français</div>
+        <div class="lang-option" onclick="setLang('ru')">🇷🇺&nbsp; Русский</div>
+        <div class="lang-option" onclick="setLang('tr')">🇹🇷&nbsp; Türkçe</div>
+        <div class="lang-option" onclick="setLang('pt')">🇧🇷&nbsp; Português</div>
+      </div>
+    </div>
+    <button id="connectBtn" onclick="connectWallet()">🔗 <span data-t="connectWallet">Connect Wallet</span></button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-badge">🚀 <span data-t="heroBadge">Fastest way to launch a BEP-20 token</span></div>
+  <h1><span data-t="heroTitle">Launch your Token on</span> <span class="accent">BSC</span></h1>
+  <p class="hero-sub" data-t="heroSub">No code, no technical skills needed. Deploy your token on Binance Smart Chain in under 2 minutes.</p>
+</div>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num" id="stat-tokens">1,247</div><div class="stat-lbl" data-t="statTokens">Tokens Created</div></div>
+  <div class="stat"><div class="stat-num">~2 min</div><div class="stat-lbl" data-t="statTime">Deploy Time</div></div>
+  <div class="stat"><div class="stat-num">0.05 BNB</div><div class="stat-lbl" data-t="statFee">Creation Fee</div></div>
+  <div class="stat"><div class="stat-num" style="color:var(--green)">100%</div><div class="stat-lbl" data-t="statSafe">Verified & Safe</div></div>
+</div>
+
+<div class="main">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon">🪙</div>
+      <div>
+        <div class="card-title" data-t="formTitle">Token Details</div>
+        <div class="card-sub" data-t="formSub">Fill in your new token's information</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label><span class="req">*</span> <span data-t="lblName">Token Name</span></label>
+          <input type="text" id="tokenName" placeholder="e.g. My Token" maxlength="50">
+        </div>
+        <div class="form-group">
+          <label><span class="req">*</span> <span data-t="lblSymbol">Symbol</span></label>
+          <input type="text" id="tokenSymbol" placeholder="e.g. MTK" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label><span class="req">*</span> <span data-t="lblSupply">Total Supply</span></label>
+          <input type="number" id="tokenSupply" placeholder="1000000" min="1">
+        </div>
+        <div class="form-group">
+          <label><span class="req">*</span> <span data-t="lblDecimals">Decimals</span></label>
+          <select id="tokenDecimals">
+            <option value="18" selected>18 (Recommended)</option>
+            <option value="9">9</option>
+            <option value="6">6 (USDT-like)</option>
+            <option value="0">0</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label><span data-t="lblDesc">Description</span> <span style="color:var(--muted);font-weight:400" data-t="optional">(Optional)</span></label>
+          <textarea id="tokenDesc" placeholder="Briefly describe your project..."></textarea>
+        </div>
+        <div class="form-group full">
+          <label><span data-t="lblOwner">Recipient Wallet</span></label>
+          <input type="text" id="ownerAddr" placeholder="0x... (defaults to connected wallet)">
+          <span class="input-hint" data-t="ownerHint">Leave blank to use your connected wallet</span>
+        </div>
+      </div>
+
+      <div style="margin-top:24px">
+        <label style="display:block;margin-bottom:12px" data-t="lblFeatures">Additional Features</label>
+        <div class="toggle-grid">
+          <div class="toggle-item" onclick="toggleFeature(this,'mint')">
+            <div><div class="toggle-label">🔨 Mintable</div><div class="toggle-desc" data-t="featMint">Mint additional tokens</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" onclick="toggleFeature(this,'burn')">
+            <div><div class="toggle-label">🔥 Burnable</div><div class="toggle-desc" data-t="featBurn">Burn tokens permanently</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" onclick="toggleFeature(this,'pause')">
+            <div><div class="toggle-label">⏸️ Pausable</div><div class="toggle-desc" data-t="featPause">Pause all transfers</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" onclick="toggleFeature(this,'tax')">
+            <div><div class="toggle-label">💸 Tax / Fee</div><div class="toggle-desc" data-t="featTax">Transaction tax system</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" onclick="toggleFeature(this,'anti')">
+            <div><div class="toggle-label">🛡️ Anti-Whale</div><div class="toggle-desc" data-t="featAnti">Max wallet limit</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+          <div class="toggle-item" onclick="toggleFeature(this,'blacklist')">
+            <div><div class="toggle-label">🚫 Blacklist</div><div class="toggle-desc" data-t="featBlacklist">Block specific addresses</div></div>
+            <div class="toggle-switch"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fee-box">
+        <div class="fee-row">
+          <span class="fee-key" data-t="feeBase">Base creation fee</span>
+          <span class="fee-val">0.05 BNB</span>
+        </div>
+        <div class="fee-row" id="featuresFeeRow" style="display:none">
+          <span class="fee-key"><span data-t="feeFeatures">Add-on features</span> (<span id="featCount">0</span>)</span>
+          <span class="fee-val" id="featFee">0.000 BNB</span>
+        </div>
+        <div class="fee-row">
+          <span class="fee-key" data-t="feeGas">Network gas fee</span>
+          <span class="fee-val">~0.003 BNB</span>
+        </div>
+        <div class="fee-row fee-total">
+          <span class="fee-key" data-t="feeTotal">Estimated Total</span>
+          <span class="fee-val" id="totalFee">~0.053 BNB</span>
+        </div>
+      </div>
+
+      <button id="deployBtn" onclick="deployToken()">
+        <span id="btnText">🚀 <span data-t="deployBtn">Create Token Now</span></span>
+        <div class="spinner" id="btnSpinner"></div>
+      </button>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px" data-t="feeNote">Fees are automatically sent to the platform wallet on every deployment.</p>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="info-card">
+      <div class="info-title" data-t="howTitle">How It Works</div>
+      <div class="step-list">
+        <div class="step-item"><div class="step-num">1</div><div class="step-text"><strong data-t="step1h">Connect Wallet</strong> — <span data-t="step1b">Use MetaMask or Trust Wallet on BSC</span></div></div>
+        <div class="step-item"><div class="step-num">2</div><div class="step-text"><strong data-t="step2h">Enter Details</strong> — <span data-t="step2b">Token name, symbol, supply and features</span></div></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-text"><strong data-t="step3h">Pay & Deploy</strong> — <span data-t="step3b">Confirm the transaction from your wallet</span></div></div>
+        <div class="step-item"><div class="step-num">4</div><div class="step-text"><strong data-t="step4h">Token is Live!</strong> — <span data-t="step4b">Get your contract address on BSCScan instantly</span></div></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-title" data-t="featuresTitle">Platform Features</div>
+      <div class="feature-list">
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f1">Verified smart contracts</span></div>
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f2">No coding required</span></div>
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f3">Full ownership by creator</span></div>
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f4">PancakeSwap compatible</span></div>
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f5">Instant BSCScan listing</span></div>
+        <div class="feature-item"><span style="color:var(--green)">✅</span><span data-t="f6">24/7 support</span></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-title" data-t="recentTitle">Recently Created</div>
+      <div class="recent-list" id="recentList">
+        <div class="recent-item"><div class="token-avatar">FL</div><div><div class="token-name">FlameToken</div><div class="token-addr">0x3a4f...d291</div></div><div class="token-time">5 min ago</div></div>
+        <div class="recent-item"><div class="token-avatar">MX</div><div><div class="token-name">MoonX</div><div class="token-addr">0x7c2e...b441</div></div><div class="token-time">12 min ago</div></div>
+        <div class="recent-item"><div class="token-avatar">AK</div><div><div class="token-name">ArabCoin</div><div class="token-addr">0x9f1a...3c82</div></div><div class="token-time">28 min ago</div></div>
+        <div class="recent-item"><div class="token-avatar">SN</div><div><div class="token-name">SunCoin</div><div class="token-addr">0x2b8d...7e14</div></div><div class="token-time">1 hr ago</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Token<span style="color:var(--gold)">Factory</span> © 2025 — <span data-t="footerText">All tokens deployed on Binance Smart Chain. Always verify contracts on BSCScan.</span>
+</footer>
+
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h2 data-t="modalTitle">Token Deployed Successfully!</h2>
+    <p data-t="modalDesc">Your smart contract has been deployed on BSC. Save your contract address below.</p>
+    <div class="modal-addr" id="contractAddr">0x...</div>
+    <button class="copy-btn" onclick="copyContract()" data-t="copyBtn">📋 Copy Address</button>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px" data-t="modalHint">You can now add your token to PancakeSwap and manage it from your wallet.</p>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="openBSCScan()">🔍 <span data-t="bscscanBtn">View on BSCScan</span></button>
+      <button class="modal-btn sec" onclick="closeModal()" data-t="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toastIcon">ℹ️</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.0/web3.min.js"></script>
+<script>
+// ═══════════════════════════════════════════
+//  OWNER CONFIG
+// ═══════════════════════════════════════════
+const OWNER_WALLET    = "0xE0d3e1c44C1d1432B750Fa470b647a1b11e8fE10";
+const BASE_FEE_BNB    = "0.05";
+const PER_FEATURE_FEE = "0.005";
+const FACTORY_ADDRESS = "0xB638b0b0e25056b7794CD353B49D65a80a4ef536";
+// ═══════════════════════════════════════════
+
+const LANGS = {
+  en:{flag:"🇺🇸",name:"EN",dir:"ltr",connectWallet:"Connect Wallet",heroBadge:"Fastest way to launch a BEP-20 token",heroTitle:"Launch your Token on",heroSub:"No code, no technical skills needed. Deploy your token on Binance Smart Chain in under 2 minutes.",statTokens:"Tokens Created",statTime:"Deploy Time",statFee:"Creation Fee",statSafe:"Verified & Safe",formTitle:"Token Details",formSub:"Fill in your new token's information",lblName:"Token Name",lblSymbol:"Symbol",lblSupply:"Total Supply",lblDecimals:"Decimals",lblDesc:"Description",optional:"(Optional)",lblOwner:"Recipient Wallet",ownerHint:"Leave blank to use your connected wallet",lblFeatures:"Additional Features",featMint:"Mint additional tokens",featBurn:"Burn tokens permanently",featPause:"Pause all transfers",featTax:"Transaction tax system",featAnti:"Max wallet limit",featBlacklist:"Block specific addresses",feeBase:"Base creation fee",feeFeatures:"Add-on features",feeGas:"Network gas fee",feeTotal:"Estimated Total",deployBtn:"Create Token Now",feeNote:"Fees are automatically sent to the platform wallet on every deployment.",howTitle:"How It Works",step1h:"Connect Wallet",step1b:"Use MetaMask or Trust Wallet on BSC",step2h:"Enter Details",step2b:"Token name, symbol, supply and features",step3h:"Pay & Deploy",step3b:"Confirm the transaction from your wallet",step4h:"Token is Live!",step4b:"Get your contract address on BSCScan instantly",featuresTitle:"Platform Features",f1:"Verified smart contracts",f2:"No coding required",f3:"Full ownership by creator",f4:"PancakeSwap compatible",f5:"Instant BSCScan listing",f6:"24/7 support",recentTitle:"Recently Created",modalTitle:"Token Deployed Successfully!",modalDesc:"Your smart contract has been deployed on BSC. Save your contract address below.",copyBtn:"📋 Copy Address",modalHint:"You can now add your token to PancakeSwap and manage it from your wallet.",bscscanBtn:"View on BSCScan",closeBtn:"Close",footerText:"All tokens deployed on Binance Smart Chain. Always verify contracts on BSCScan.",toastConnected:"Wallet connected successfully!",toastNoWallet:"Please install MetaMask or Trust Wallet first.",toastConnectFirst:"Please connect your wallet first.",toastFillFields:"Please fill all required fields.",toastCancelled:"Transaction cancelled.",toastError:"Error: ",toastCopied:"Address copied!",nowText:"just now"},
+
+  ar:{flag:"🇸🇦",name:"AR",dir:"rtl",connectWallet:"ربط المحفظة",heroBadge:"أسرع طريقة لإنشاء توكن BEP-20",heroTitle:"أنشئ عملتك الرقمية على",heroSub:"بدون كود، بدون خبرة تقنية. انشر توكنك على Binance Smart Chain في دقيقتين فقط.",statTokens:"توكن تم إنشاؤه",statTime:"وقت النشر",statFee:"رسوم الإنشاء",statSafe:"آمن ومدقق",formTitle:"بيانات التوكن",formSub:"أدخل معلومات عملتك الجديدة",lblName:"اسم التوكن",lblSymbol:"الرمز",lblSupply:"إجمالي المعروض",lblDecimals:"الخانات العشرية",lblDesc:"الوصف",optional:"(اختياري)",lblOwner:"محفظة الاستلام",ownerHint:"اتركه فارغاً لاستخدام محفظتك الحالية",lblFeatures:"ميزات إضافية",featMint:"سك توكنات إضافية",featBurn:"حرق التوكنات",featPause:"إيقاف التداول",featTax:"ضريبة على المعاملات",featAnti:"حد أقصى للمحفظة",featBlacklist:"حظر عناوين",feeBase:"رسوم الإنشاء الأساسية",feeFeatures:"ميزات إضافية",feeGas:"رسوم الشبكة",feeTotal:"الإجمالي المقدر",deployBtn:"إنشاء التوكن الآن",feeNote:"الرسوم تُرسل تلقائياً إلى محفظة المنصة عند كل إنشاء.",howTitle:"كيف يعمل؟",step1h:"ربط المحفظة",step1b:"استخدم MetaMask أو Trust Wallet على شبكة BSC",step2h:"إدخال البيانات",step2b:"اسم التوكن، الرمز، الكمية والميزات",step3h:"الدفع والنشر",step3b:"تأكيد المعاملة من محفظتك",step4h:"التوكن جاهز!",step4b:"يصلك العقد الذكي فوراً على BSCScan",featuresTitle:"مميزات المنصة",f1:"عقود ذكية مدققة",f2:"بدون أكواد برمجية",f3:"ملكية كاملة للمنشئ",f4:"توافق مع PancakeSwap",f5:"بيانات على BSCScan فوراً",f6:"دعم فني متواصل",recentTitle:"آخر التوكنات المُنشأة",modalTitle:"تم إنشاء التوكن بنجاح!",modalDesc:"تم نشر عقدك الذكي على شبكة BSC. احتفظ بعنوان العقد.",copyBtn:"📋 نسخ العنوان",modalHint:"يمكنك الآن إضافة توكنك إلى PancakeSwap وإدارته من محفظتك.",bscscanBtn:"عرض على BSCScan",closeBtn:"إغلاق",footerText:"جميع التوكنات تُنشر على Binance Smart Chain. تحقق دائماً من العقود على BSCScan.",toastConnected:"تم ربط المحفظة بنجاح!",toastNoWallet:"يرجى تثبيت MetaMask أو Trust Wallet أولاً.",toastConnectFirst:"يرجى ربط المحفظة أولاً.",toastFillFields:"يرجى ملء جميع الحقول المطلوبة.",toastCancelled:"تم إلغاء العملية.",toastError:"خطأ: ",toastCopied:"تم نسخ العنوان!",nowText:"الآن"},
+
+  zh:{flag:"🇨🇳",name:"ZH",dir:"ltr",connectWallet:"连接钱包",heroBadge:"最快速发行 BEP-20 代币的方式",heroTitle:"在以下网络上发行您的代币：",heroSub:"无需代码，无需技术知识。在 2 分钟内将您的代币部署到币安智能链。",statTokens:"已创建代币",statTime:"部署时间",statFee:"创建费用",statSafe:"已验证安全",formTitle:"代币详情",formSub:"填写您的新代币信息",lblName:"代币名称",lblSymbol:"符号",lblSupply:"总供应量",lblDecimals:"小数位",lblDesc:"描述",optional:"（可选）",lblOwner:"接收钱包",ownerHint:"留空则使用您当前连接的钱包",lblFeatures:"附加功能",featMint:"增发代币",featBurn:"销毁代币",featPause:"暂停所有转账",featTax:"交易税系统",featAnti:"最大持仓限制",featBlacklist:"封禁特定地址",feeBase:"基础创建费",feeFeatures:"附加功能费用",feeGas:"网络Gas费",feeTotal:"预计总费用",deployBtn:"立即创建代币",feeNote:"每次部署时，费用将自动发送到平台钱包。",howTitle:"如何使用",step1h:"连接钱包",step1b:"在 BSC 网络上使用 MetaMask 或 Trust Wallet",step2h:"填写信息",step2b:"代币名称、符号、供应量和功能",step3h:"付款并部署",step3b:"从您的钱包确认交易",step4h:"代币上线！",step4b:"立即在 BSCScan 上获取您的合约地址",featuresTitle:"平台特点",f1:"经过验证的智能合约",f2:"无需编程",f3:"创建者完全拥有",f4:"PancakeSwap 兼容",f5:"即时BSCScan上线",f6:"全天候支持",recentTitle:"最近创建",modalTitle:"代币部署成功！",modalDesc:"您的智能合约已在 BSC 上部署。请保存以下合约地址。",copyBtn:"📋 复制地址",modalHint:"您现在可以将代币添加到 PancakeSwap 并从钱包中管理。",bscscanBtn:"在 BSCScan 上查看",closeBtn:"关闭",footerText:"所有代币均部署在币安智能链上。请始终在 BSCScan 上验证合约。",toastConnected:"钱包连接成功！",toastNoWallet:"请先安装 MetaMask 或 Trust Wallet。",toastConnectFirst:"请先连接钱包。",toastFillFields:"请填写所有必填项。",toastCancelled:"交易已取消。",toastError:"错误：",toastCopied:"地址已复制！",nowText:"刚刚"},
+
+  es:{flag:"🇪🇸",name:"ES",dir:"ltr",connectWallet:"Conectar Cartera",heroBadge:"La forma más rápida de lanzar un token BEP-20",heroTitle:"Lanza tu Token en",heroSub:"Sin código, sin conocimientos técnicos. Despliega tu token en Binance Smart Chain en menos de 2 minutos.",statTokens:"Tokens Creados",statTime:"Tiempo de Deploy",statFee:"Tarifa de Creación",statSafe:"Verificado y Seguro",formTitle:"Detalles del Token",formSub:"Completa la información de tu nuevo token",lblName:"Nombre del Token",lblSymbol:"Símbolo",lblSupply:"Suministro Total",lblDecimals:"Decimales",lblDesc:"Descripción",optional:"(Opcional)",lblOwner:"Cartera Receptora",ownerHint:"Dejar vacío para usar tu cartera actual",lblFeatures:"Funciones Adicionales",featMint:"Acuñar tokens adicionales",featBurn:"Quemar tokens",featPause:"Pausar transferencias",featTax:"Sistema de impuesto",featAnti:"Límite máximo de cartera",featBlacklist:"Bloquear direcciones",feeBase:"Tarifa base de creación",feeFeatures:"Funciones adicionales",feeGas:"Tarifa de red Gas",feeTotal:"Total Estimado",deployBtn:"Crear Token Ahora",feeNote:"Las tarifas se envían automáticamente a la cartera de la plataforma.",howTitle:"Cómo Funciona",step1h:"Conectar Cartera",step1b:"Usa MetaMask o Trust Wallet en la red BSC",step2h:"Ingresar Datos",step2b:"Nombre, símbolo, suministro y funciones del token",step3h:"Pagar y Desplegar",step3b:"Confirma la transacción desde tu cartera",step4h:"¡Token en Vivo!",step4b:"Obtén tu dirección de contrato en BSCScan al instante",featuresTitle:"Características",f1:"Contratos inteligentes verificados",f2:"Sin programación requerida",f3:"Propiedad total del creador",f4:"Compatible con PancakeSwap",f5:"Listado instantáneo en BSCScan",f6:"Soporte 24/7",recentTitle:"Creados Recientemente",modalTitle:"¡Token Desplegado con Éxito!",modalDesc:"Tu contrato inteligente ha sido desplegado en BSC. Guarda la dirección.",copyBtn:"📋 Copiar Dirección",modalHint:"Ahora puedes añadir tu token a PancakeSwap y gestionarlo.",bscscanBtn:"Ver en BSCScan",closeBtn:"Cerrar",footerText:"Todos los tokens se despliegan en Binance Smart Chain. Siempre verifica los contratos en BSCScan.",toastConnected:"¡Cartera conectada!",toastNoWallet:"Instala MetaMask o Trust Wallet primero.",toastConnectFirst:"Conecta tu cartera primero.",toastFillFields:"Completa todos los campos requeridos.",toastCancelled:"Transacción cancelada.",toastError:"Error: ",toastCopied:"¡Dirección copiada!",nowText:"ahora"},
+
+  fr:{flag:"🇫🇷",name:"FR",dir:"ltr",connectWallet:"Connecter le Wallet",heroBadge:"Le moyen le plus rapide de lancer un token BEP-20",heroTitle:"Lancez votre Token sur",heroSub:"Sans code, sans compétences techniques. Déployez votre token sur Binance Smart Chain en moins de 2 minutes.",statTokens:"Tokens Créés",statTime:"Temps de Déploiement",statFee:"Frais de Création",statSafe:"Vérifié et Sécurisé",formTitle:"Détails du Token",formSub:"Remplissez les informations de votre nouveau token",lblName:"Nom du Token",lblSymbol:"Symbole",lblSupply:"Offre Totale",lblDecimals:"Décimales",lblDesc:"Description",optional:"(Optionnel)",lblOwner:"Portefeuille Destinataire",ownerHint:"Laisser vide pour utiliser votre wallet actuel",lblFeatures:"Fonctionnalités Supplémentaires",featMint:"Créer des tokens supplémentaires",featBurn:"Brûler des tokens",featPause:"Suspendre les transferts",featTax:"Système de taxe",featAnti:"Limite max du portefeuille",featBlacklist:"Bloquer des adresses",feeBase:"Frais de création de base",feeFeatures:"Fonctionnalités supplémentaires",feeGas:"Frais réseau Gas",feeTotal:"Total Estimé",deployBtn:"Créer le Token Maintenant",feeNote:"Les frais sont automatiquement envoyés au wallet de la plateforme.",howTitle:"Comment ça Marche",step1h:"Connecter le Wallet",step1b:"Utilisez MetaMask ou Trust Wallet sur BSC",step2h:"Saisir les Infos",step2b:"Nom, symbole, offre et fonctionnalités du token",step3h:"Payer et Déployer",step3b:"Confirmez la transaction depuis votre wallet",step4h:"Token en Ligne!",step4b:"Obtenez votre adresse de contrat sur BSCScan instantanément",featuresTitle:"Fonctionnalités",f1:"Contrats intelligents vérifiés",f2:"Aucune programmation requise",f3:"Propriété totale du créateur",f4:"Compatible PancakeSwap",f5:"Référencement instantané BSCScan",f6:"Support 24/7",recentTitle:"Créés Récemment",modalTitle:"Token Déployé avec Succès!",modalDesc:"Votre contrat intelligent a été déployé sur BSC. Sauvegardez l'adresse.",copyBtn:"📋 Copier l'Adresse",modalHint:"Vous pouvez maintenant ajouter votre token à PancakeSwap.",bscscanBtn:"Voir sur BSCScan",closeBtn:"Fermer",footerText:"Tous les tokens sont déployés sur Binance Smart Chain. Vérifiez toujours les contrats sur BSCScan.",toastConnected:"Wallet connecté avec succès!",toastNoWallet:"Veuillez installer MetaMask ou Trust Wallet.",toastConnectFirst:"Veuillez connecter votre wallet.",toastFillFields:"Veuillez remplir tous les champs requis.",toastCancelled:"Transaction annulée.",toastError:"Erreur: ",toastCopied:"Adresse copiée!",nowText:"maintenant"},
+
+  ru:{flag:"🇷🇺",name:"RU",dir:"ltr",connectWallet:"Подключить Кошелёк",heroBadge:"Самый быстрый способ запустить BEP-20 токен",heroTitle:"Запустите ваш Токен на",heroSub:"Без кода и технических знаний. Разверните токен на Binance Smart Chain менее чем за 2 минуты.",statTokens:"Создано Токенов",statTime:"Время Deploy",statFee:"Стоимость Создания",statSafe:"Проверено и Безопасно",formTitle:"Параметры Токена",formSub:"Заполните информацию о новом токене",lblName:"Название Токена",lblSymbol:"Символ",lblSupply:"Общее Предложение",lblDecimals:"Десятичные знаки",lblDesc:"Описание",optional:"(Необязательно)",lblOwner:"Кошелёк Получателя",ownerHint:"Оставьте пустым для текущего кошелька",lblFeatures:"Дополнительные Функции",featMint:"Выпуск дополнительных токенов",featBurn:"Сжигание токенов",featPause:"Приостановка переводов",featTax:"Система налогов",featAnti:"Максимум на кошелёк",featBlacklist:"Блокировка адресов",feeBase:"Базовая комиссия",feeFeatures:"Дополнительные функции",feeGas:"Комиссия сети Gas",feeTotal:"Итого (ориентировочно)",deployBtn:"Создать Токен Сейчас",feeNote:"Комиссии автоматически отправляются на кошелёк платформы.",howTitle:"Как Это Работает",step1h:"Подключить Кошелёк",step1b:"Используйте MetaMask или Trust Wallet на BSC",step2h:"Ввести Данные",step2b:"Название, символ, объём и функции токена",step3h:"Оплатить и Развернуть",step3b:"Подтвердите транзакцию в кошельке",step4h:"Токен Запущен!",step4b:"Адрес контракта на BSCScan мгновенно",featuresTitle:"Возможности",f1:"Верифицированные смарт-контракты",f2:"Не требует программирования",f3:"Полное владение создателя",f4:"Совместим с PancakeSwap",f5:"Мгновенное размещение на BSCScan",f6:"Поддержка 24/7",recentTitle:"Недавно Созданные",modalTitle:"Токен Успешно Развёрнут!",modalDesc:"Ваш смарт-контракт развёрнут на BSC. Сохраните адрес контракта.",copyBtn:"📋 Скопировать Адрес",modalHint:"Теперь вы можете добавить токен в PancakeSwap.",bscscanBtn:"Открыть на BSCScan",closeBtn:"Закрыть",footerText:"Все токены развёртываются на Binance Smart Chain. Всегда проверяйте контракты на BSCScan.",toastConnected:"Кошелёк подключён!",toastNoWallet:"Пожалуйста, установите MetaMask или Trust Wallet.",toastConnectFirst:"Сначала подключите кошелёк.",toastFillFields:"Заполните все обязательные поля.",toastCancelled:"Транзакция отменена.",toastError:"Ошибка: ",toastCopied:"Адрес скопирован!",nowText:"только что"},
+
+  tr:{flag:"🇹🇷",name:"TR",dir:"ltr",connectWallet:"Cüzdanı Bağla",heroBadge:"BEP-20 token başlatmanın en hızlı yolu",heroTitle:"Tokenınızı şu ağda başlatın:",heroSub:"Kod yok, teknik bilgi gerekmez. Binance Smart Chain üzerinde 2 dakikadan kısa sürede token dağıtın.",statTokens:"Oluşturulan Token",statTime:"Dağıtım Süresi",statFee:"Oluşturma Ücreti",statSafe:"Doğrulandı ve Güvenli",formTitle:"Token Detayları",formSub:"Yeni tokenınızın bilgilerini girin",lblName:"Token Adı",lblSymbol:"Sembol",lblSupply:"Toplam Arz",lblDecimals:"Ondalık Basamak",lblDesc:"Açıklama",optional:"(İsteğe Bağlı)",lblOwner:"Alıcı Cüzdan",ownerHint:"Mevcut cüzdanı kullanmak için boş bırakın",lblFeatures:"Ek Özellikler",featMint:"Ek token üret",featBurn:"Token yak",featPause:"Transferleri durdur",featTax:"İşlem vergisi sistemi",featAnti:"Maks cüzdan limiti",featBlacklist:"Adres engelle",feeBase:"Temel oluşturma ücreti",feeFeatures:"Ek özellikler",feeGas:"Ağ Gas ücreti",feeTotal:"Tahmini Toplam",deployBtn:"Şimdi Token Oluştur",feeNote:"Ücretler her dağıtımda otomatik olarak platform cüzdanına gönderilir.",howTitle:"Nasıl Çalışır",step1h:"Cüzdanı Bağla",step1b:"BSC ağında MetaMask veya Trust Wallet kullanın",step2h:"Bilgileri Gir",step2b:"Token adı, sembol, arz ve özellikler",step3h:"Öde ve Dağıt",step3b:"Cüzdanınızdan işlemi onaylayın",step4h:"Token Yayında!",step4b:"BSCScan'de sözleşme adresinizi anında alın",featuresTitle:"Platform Özellikleri",f1:"Doğrulanmış akıllı sözleşmeler",f2:"Programlama gerekmez",f3:"Yaratıcıya tam sahiplik",f4:"PancakeSwap uyumlu",f5:"Anlık BSCScan listesi",f6:"7/24 destek",recentTitle:"Son Oluşturulanlar",modalTitle:"Token Başarıyla Dağıtıldı!",modalDesc:"Akıllı sözleşmeniz BSC'ye dağıtıldı. Kontrat adresini kaydedin.",copyBtn:"📋 Adresi Kopyala",modalHint:"Artık tokenınızı PancakeSwap'a ekleyebilirsiniz.",bscscanBtn:"BSCScan'de Gör",closeBtn:"Kapat",footerText:"Tüm tokenlar Binance Smart Chain üzerinde dağıtılır. BSCScan'de sözleşmeleri doğrulayın.",toastConnected:"Cüzdan başarıyla bağlandı!",toastNoWallet:"Lütfen önce MetaMask veya Trust Wallet kurun.",toastConnectFirst:"Lütfen önce cüzdanınızı bağlayın.",toastFillFields:"Lütfen tüm zorunlu alanları doldurun.",toastCancelled:"İşlem iptal edildi.",toastError:"Hata: ",toastCopied:"Adres kopyalandı!",nowText:"şimdi"},
+
+  pt:{flag:"🇧🇷",name:"PT",dir:"ltr",connectWallet:"Conectar Carteira",heroBadge:"A forma mais rápida de lançar um token BEP-20",heroTitle:"Lance seu Token na",heroSub:"Sem código, sem conhecimento técnico. Implante seu token na Binance Smart Chain em menos de 2 minutos.",statTokens:"Tokens Criados",statTime:"Tempo de Deploy",statFee:"Taxa de Criação",statSafe:"Verificado e Seguro",formTitle:"Detalhes do Token",formSub:"Preencha as informações do seu novo token",lblName:"Nome do Token",lblSymbol:"Símbolo",lblSupply:"Fornecimento Total",lblDecimals:"Casas Decimais",lblDesc:"Descrição",optional:"(Opcional)",lblOwner:"Carteira Receptora",ownerHint:"Deixe em branco para usar sua carteira atual",lblFeatures:"Recursos Adicionais",featMint:"Cunhar tokens adicionais",featBurn:"Queimar tokens",featPause:"Pausar transferências",featTax:"Sistema de taxa",featAnti:"Limite máximo da carteira",featBlacklist:"Bloquear endereços",feeBase:"Taxa base de criação",feeFeatures:"Recursos adicionais",feeGas:"Taxa de rede Gas",feeTotal:"Total Estimado",deployBtn:"Criar Token Agora",feeNote:"As taxas são enviadas automaticamente para a carteira da plataforma.",howTitle:"Como Funciona",step1h:"Conectar Carteira",step1b:"Use MetaMask ou Trust Wallet na rede BSC",step2h:"Inserir Dados",step2b:"Nome, símbolo, fornecimento e recursos do token",step3h:"Pagar e Implantar",step3b:"Confirme a transação da sua carteira",step4h:"Token ao Vivo!",step4b:"Obtenha seu endereço de contrato no BSCScan instantaneamente",featuresTitle:"Recursos da Plataforma",f1:"Contratos inteligentes verificados",f2:"Sem programação necessária",f3:"Propriedade total do criador",f4:"Compatível com PancakeSwap",f5:"Listagem instantânea no BSCScan",f6:"Suporte 24/7",recentTitle:"Criados Recentemente",modalTitle:"Token Implantado com Sucesso!",modalDesc:"Seu contrato inteligente foi implantado na BSC. Salve o endereço.",copyBtn:"📋 Copiar Endereço",modalHint:"Agora você pode adicionar seu token ao PancakeSwap.",bscscanBtn:"Ver no BSCScan",closeBtn:"Fechar",footerText:"Todos os tokens são implantados na Binance Smart Chain. Sempre verifique contratos no BSCScan.",toastConnected:"Carteira conectada com sucesso!",toastNoWallet:"Instale MetaMask ou Trust Wallet primeiro.",toastConnectFirst:"Conecte sua carteira primeiro.",toastFillFields:"Preencha todos os campos obrigatórios.",toastCancelled:"Transação cancelada.",toastError:"Erro: ",toastCopied:"Endereço copiado!",nowText:"agora"}
+};
+
+let currentLang='en', web3, account, activeFeatures=new Set(), lastContract='';
+
+function setLang(code){
+  currentLang=code;
+  const t=LANGS[code];
+  document.documentElement.lang=code;
+  document.documentElement.dir=t.dir;
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const k=el.getAttribute('data-t');
+    if(t[k]!==undefined) el.textContent=t[k];
+  });
+  document.getElementById('currentFlag').textContent=t.flag;
+  document.getElementById('currentLangName').textContent=t.name;
+  document.querySelectorAll('.lang-option').forEach(el=>{
+    el.classList.toggle('active', el.getAttribute('onclick').includes("'"+code+"'"));
+  });
+  closeLangDropdown();
+  updateFee();
+}
+
+function toggleLangDropdown(){document.getElementById('langDropdown').classList.toggle('open');}
+function closeLangDropdown(){document.getElementById('langDropdown').classList.remove('open');}
+document.addEventListener('click',e=>{if(!e.target.closest('.lang-wrapper'))closeLangDropdown();});
+
+async function connectWallet(){
+  const t=LANGS[currentLang];
+  if(!window.ethereum){showToast("❌",t.toastNoWallet);return;}
+  try{
+    const accounts=await ethereum.request({method:'eth_requestAccounts'});
+    account=accounts[0];
+    web3=new Web3(window.ethereum);
+    try{
+      await ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x38'}]});
+    }catch(e){
+      if(e.code===4902){
+        await ethereum.request({method:'wallet_addEthereumChain',params:[{
+          chainId:'0x38',chainName:'Binance Smart Chain',
+          nativeCurrency:{name:'BNB',symbol:'BNB',decimals:18},
+          rpcUrls:['https://bsc-dataseed.binance.org/'],
+          blockExplorerUrls:['https://bscscan.com']
+        }]});
+      }
+    }
+    const short=account.slice(0,6)+'...'+account.slice(-4);
+    document.getElementById('connectBtn').innerHTML='🟢 '+short;
+    document.getElementById('ownerAddr').placeholder=account;
+    showToast("✅",t.toastConnected);
+  }catch(e){showToast("❌",LANGS[currentLang].toastNoWallet);}
+}
+
+function toggleFeature(el,feat){
+  el.classList.toggle('active');
+  activeFeatures[el.classList.contains('active')?'add':'delete'](feat);
+  updateFee();
+}
+
+function updateFee(){
+  const cnt=activeFeatures.size;
+  const ff=cnt*parseFloat(PER_FEATURE_FEE);
+  const tot=parseFloat(BASE_FEE_BNB)+ff+0.003;
+  document.getElementById('featCount').textContent=cnt;
+  document.getElementById('featFee').textContent=ff.toFixed(3)+' BNB';
+  document.getElementById('totalFee').textContent='~'+tot.toFixed(3)+' BNB';
+  document.getElementById('featuresFeeRow').style.display=cnt>0?'flex':'none';
+}
+
+// ── Factory ABI (only createToken function needed) ─────────
+const FACTORY_ABI = [
+  {
+    "inputs":[
+      {"name":"name_","type":"string"},
+      {"name":"symbol_","type":"string"},
+      {"name":"totalSupply_","type":"uint256"},
+      {"name":"decimals_","type":"uint8"},
+      {"name":"features_","type":"uint8"},
+      {"name":"taxPercent_","type":"uint256"},
+      {"name":"taxWallet_","type":"address"},
+      {"name":"maxWalletPercent_","type":"uint256"}
+    ],
+    "name":"createToken",
+    "outputs":[{"name":"","type":"address"}],
+    "stateMutability":"payable",
+    "type":"function"
+  },
+  {
+    "inputs":[{"name":"features_","type":"uint8"}],
+    "name":"getRequiredFee",
+    "outputs":[{"name":"","type":"uint256"}],
+    "stateMutability":"view",
+    "type":"function"
+  },
+  {
+    "anonymous":false,
+    "inputs":[
+      {"indexed":true,"name":"tokenAddress","type":"address"},
+      {"indexed":true,"name":"creator","type":"address"},
+      {"indexed":false,"name":"name","type":"string"},
+      {"indexed":false,"name":"symbol","type":"string"},
+      {"indexed":false,"name":"totalSupply","type":"uint256"},
+      {"indexed":false,"name":"decimals","type":"uint8"},
+      {"indexed":false,"name":"features","type":"uint8"},
+      {"indexed":false,"name":"feePaid","type":"uint256"}
+    ],
+    "name":"TokenCreated",
+    "type":"event"
+  }
+];
+
+async function deployToken(){
+  const t=LANGS[currentLang];
+  const name=document.getElementById('tokenName').value.trim();
+  const symbol=document.getElementById('tokenSymbol').value.trim().toUpperCase();
+  const supply=document.getElementById('tokenSupply').value;
+  const decs=parseInt(document.getElementById('tokenDecimals').value);
+  const ownerInput=document.getElementById('ownerAddr').value.trim();
+
+  if(!name||!symbol||!supply){showToast("⚠️",t.toastFillFields);return;}
+  if(!account){showToast("🔗",t.toastConnectFirst);return;}
+  if(FACTORY_ADDRESS==="0x0000000000000000000000000000000000000000"){
+    showToast("⚙️","Factory contract not deployed yet!");return;
+  }
+
+  setLoading(true);
+
+  try{
+    // Build feature bitmask
+    let bits=0;
+    if(activeFeatures.has('mint'))      bits|=1;
+    if(activeFeatures.has('burn'))      bits|=2;
+    if(activeFeatures.has('pause'))     bits|=4;
+    if(activeFeatures.has('tax'))       bits|=8;
+    if(activeFeatures.has('anti'))      bits|=16;
+    if(activeFeatures.has('blacklist')) bits|=32;
+
+    const recipientAddr = ownerInput || account;
+    const taxWallet     = ownerInput || account;
+
+    // Default values for optional features
+    const taxPct        = activeFeatures.has('tax')  ? 3  : 0;
+    const maxWalletPct  = activeFeatures.has('anti') ? 2  : 100;
+
+    // Get required fee from contract
+    const factory = new web3.eth.Contract(FACTORY_ABI, FACTORY_ADDRESS);
+    const requiredFee = await factory.methods.getRequiredFee(bits).call();
+
+    // Encode totalSupply WITHOUT decimals (contract multiplies by 10^decimals)
+    const supplyRaw = supply.toString().replace(/,/g,'');
+
+    showToast("⏳","Confirm transaction in your wallet...");
+
+    // Call factory createToken — fee goes directly to contract
+    const tx = await factory.methods.createToken(
+      name,
+      symbol,
+      supplyRaw,
+      decs,
+      bits,
+      taxPct,
+      taxWallet,
+      maxWalletPct
+    ).send({
+      from: account,
+      value: requiredFee,
+      gas: 3000000
+    });
+
+    // Extract new token address from event logs
+    let tokenAddress = null;
+    if(tx.events && tx.events.TokenCreated){
+      tokenAddress = tx.events.TokenCreated.returnValues.tokenAddress;
+    } else {
+      // fallback: parse logs
+      tokenAddress = tx.logs && tx.logs[tx.logs.length-1]
+        ? '0x'+tx.logs[tx.logs.length-1].topics[1].slice(26)
+        : tx.transactionHash;
+    }
+
+    lastContract = tokenAddress;
+    setLoading(false);
+    addRecentToken(symbol.slice(0,2).toUpperCase(), name, lastContract);
+    const s=document.getElementById('stat-tokens');
+    s.textContent=(parseInt(s.textContent.replace(/,/g,''))+1).toLocaleString();
+    document.getElementById('contractAddr').textContent=lastContract;
+    document.getElementById('successModal').classList.add('open');
+
+  }catch(e){
+    setLoading(false);
+    if(e.code===4001||e.message.includes('denied')){
+      showToast("❌",t.toastCancelled);
+    } else if(e.message.includes('insufficient')){
+      showToast("❌","Insufficient BNB balance for fee + gas.");
+    } else {
+      showToast("❌",t.toastError+(e.message||'unknown'));
+    }
+  }
+}
+
+function addRecentToken(abbr,name,addr){
+  const t=LANGS[currentLang];
+  const list=document.getElementById('recentList');
+  const item=document.createElement('div');
+  item.className='recent-item';
+  item.innerHTML=`<div class="token-avatar">${abbr}</div><div><div class="token-name">${name}</div><div class="token-addr">${addr.slice(0,6)}...${addr.slice(-4)}</div></div><div class="token-time">${t.nowText}</div>`;
+  list.insertBefore(item,list.firstChild);
+  if(list.children.length>5)list.removeChild(list.lastChild);
+}
+
+function setLoading(on){
+  document.getElementById('deployBtn').disabled=on;
+  document.getElementById('btnText').style.display=on?'none':'flex';
+  document.getElementById('btnSpinner').style.display=on?'block':'none';
+}
+
+function copyContract(){
+  navigator.clipboard.writeText(lastContract).then(()=>showToast("📋",LANGS[currentLang].toastCopied));
+}
+function openBSCScan(){window.open('https://bscscan.com/address/'+lastContract,'_blank');}
+function closeModal(){document.getElementById('successModal').classList.remove('open');}
+document.getElementById('successModal').addEventListener('click',e=>{if(e.target.id==='successModal')closeModal();});
+
+let toastTimer;
+function showToast(icon,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+document.getElementById('tokenSymbol').addEventListener('input',function(){this.value=this.value.toUpperCase();});
+</script>
+</body>
+</html>
